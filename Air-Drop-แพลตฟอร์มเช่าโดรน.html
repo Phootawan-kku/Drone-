@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air Drop — แพลตฟอร์มเช่าโดรน</title>
+<meta name="claude:search" content="Interactive Thai-language web prototype of a drone rental and service marketplace. A role switcher at the top moves between a landing page with service cards, a customer dashboard with booking form, simulated no-fly zone map, weather, escrow checkout and a six-step job timeline, a pilot dashboard for accepting jobs and updating missions, and an admin console with reports, license approvals and user management. Clean navy and sky-blue tech style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#0F294A;--sky:#0EA5E9;--skyd:#0284c7;--bg:light-dark(#E3F1FB,#0B1F36);--card:light-dark(#fff,#10233b);--ink:light-dark(#0F294A,#e5eef9);--mut:light-dark(#334155,#d3deeb);--line:light-dark(#cfe0ee,#24426a);--soft:light-dark(#eaf6fd,#0f2f4d);--ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#e8f7ee,#0f3323);--bad:light-dark(#dc2626,#f87171);--badbg:light-dark(#fdecec,#3a1518);--warn:light-dark(#b45309,#fbbf24);--warnbg:light-dark(#fff5e5,#3a2a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.b1{background:var(--sky);color:#fff}.b1:hover:not(:disabled){background:var(--skyd)}.b2{background:var(--card);border:1.5px solid var(--line)}.b2:hover:not(:disabled){border-color:var(--sky)}.bn{background:var(--navy);color:#fff}.bd{background:var(--bad);color:#fff}.bk{background:var(--ok);color:#fff}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--skyd);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.gr{background:var(--bg);color:var(--mut)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+svg{display:block}.ic{width:18px;height:18px;flex:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+#rs{position:sticky;top:0;z-index:30;background:#0a1d36;color:#fff}
+#rs .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+#rs .lab{font-size:13px;color:#d6e6f5;white-space:nowrap}
+#rs nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+#rs nav a{flex:none;color:#eaf3fc;text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;min-height:40px;display:flex;align-items:center;gap:6px}
+#rs nav a[aria-current=page]{background:var(--sky);color:#fff}
+#rs nav a:hover:not([aria-current]){background:#16345a}
+#rs .rst{background:transparent;color:#d6e6f5;border:1px solid #2a4a73;font-size:13px;min-height:36px;padding:0 12px;flex:none}
+@media(max-width:700px){#rs .lab,#rs .rst span{display:none}}
+</style>
+<header id="rs"><div class="wrap">
+<span class="lab">มุมมองผู้ใช้</span>
+<nav aria-label="สลับบทบาทผู้ใช้งาน">
+<a href="#home" data-v="home">หน้าแรก</a>
+<a href="#customer" data-v="customer">ผู้ใช้บริการ · สมชาย</a>
+<a href="#provider" data-v="provider">เจ้าของโดรน/นักบิน · กิตติพงษ์</a>
+<a href="#admin" data-v="admin">ผู้ดูแลระบบ · พัชรพล</a>
+</nav>
+<button class="rst" data-act="reset" title="รีเซ็ตข้อมูลจำลอง">↺ <span>รีเซ็ต</span></button>
+</div></header>
+
+<!-- ============ HOME ============ -->
+<style>
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.01em}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--sky);display:grid;place-items:center}
+.top .lk{display:flex;gap:22px;font-size:15px;color:#e2edf8}
+@media(max-width:800px){.top .lk{display:none}}
+.hero{background:var(--navy);color:#fff;padding:24px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.08;margin:14px 0 16px}
+.hero p{color:#e6f0fa;font-size:17px;max-width:34em;margin:0 0 26px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{text-align:start;background:#163a63;color:#fff;border:1.5px solid #2b5687;border-radius:14px;padding:16px;min-height:96px;display:block}
+.mode b{display:block;font-size:17px}.mode span{font-size:14px;color:#e6f0fa;font-weight:400}
+.mode[aria-pressed=true]{background:var(--sky);border-color:var(--sky)}.mode[aria-pressed=true] span{color:#e8f6ff}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;font-size:14px;color:#dbe8f5}.trust b{display:block;color:#fff;font-size:22px}
+.art{border-radius:22px;overflow:hidden;background:#123459}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.sec{padding:48px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:40px;font-size:14px;background:var(--card);border:1.5px solid var(--line);border-radius:99px}.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.svc{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.svc .th{height:120px;display:flex;align-items:end;justify-content:space-between;padding:14px 16px;color:#fff}
+.svc .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.svc h3{font-size:18px}.price{font-size:24px;font-weight:700}.price small{font-size:15px;color:var(--ink);font-weight:600}
+.stars{color:light-dark(#b45309,#fbbf24);font-weight:600;font-size:14px}
+.svc .ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;gap:8px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.how div{border-top:3px solid var(--sky);padding-top:12px}.how b{font-size:28px;color:var(--sky)}
+@media(max-width:800px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{background:var(--navy);color:#dbe8f5;padding:28px 0;font-size:14px}
+</style>
+<section id="v-home" hidden>
+<div class="top"><div class="wrap">
+<div class="logo"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M7 7l3 3m4 0l3-3M7 17l3-3m4 0l3 3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#fff"/></svg></i>Air Drop</div>
+<div class="lk"><span>บริการ</span><span>เช่าเครื่อง</span><span>สำหรับนักบิน</span><span>ความปลอดภัย</span></div>
+<a href="#customer" class="pill" style="background:var(--sky);color:#fff;padding:10px 16px;text-decoration:none">เริ่มจองงาน</a>
+</div></div>
+<div class="hero"><div class="wrap">
+<div>
+<span class="pill" style="background:#163a63;color:#7dd3fc">ตรวจใบอนุญาต CAAT · พักเงิน Escrow</span>
+<h1>จ้างโดรนพร้อมนักบิน หรือเช่าเฉพาะเครื่อง ในที่เดียว</h1>
+<p>Air Drop เชื่อมเกษตรกร ผู้ประกอบการ และทีมสำรวจ กับเจ้าของโดรนที่ผ่านการตรวจเอกสาร พร้อมเช็กเขตห้ามบิน สภาพอากาศ และพักเงินไว้จนกว่างานจะส่งมอบ</p>
+<div class="modes">
+<button class="mode" data-act="hmode" data-m="daas" aria-pressed="false"><b>เช่าพร้อมนักบิน</b><span>Drone-as-a-Service · นักบินมีใบอนุญาตไปทำงานให้</span></button>
+<button class="mode" data-act="hmode" data-m="rent" aria-pressed="false"><b>เช่าเฉพาะเครื่อง</b><span>Equipment Rental · สำหรับผู้มีใบอนุญาตบินเอง</span></button>
+</div>
+<div class="trust"><div><b>1,240+</b>งานสำเร็จ</div><div><b>214</b>โดรนพร้อมให้บริการ</div><div><b>4.8/5</b>คะแนนเฉลี่ย</div></div>
+</div>
+<div class="art"><svg viewBox="0 0 560 420" role="img" aria-label="ภาพประกอบโดรนพ่นปุ๋ยเหนือแปลงนาข้าว">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2747"/><stop offset="1" stop-color="#1d6fa8"/></linearGradient><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".75"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></linearGradient></defs>
+<rect width="560" height="420" fill="url(#sk)"/>
+<circle cx="450" cy="84" r="34" fill="#fde68a" opacity=".9"/>
+<path d="M0 200 Q90 160 180 190 T380 180 T560 175 V420 H0Z" fill="#1e4f3e"/>
+<path d="M0 230 L560 214 L560 420 L0 420Z" fill="#2f7a4a"/>
+<g stroke="#a3d977" stroke-opacity=".35" stroke-width="2">
+<path d="M0 262 L560 244"/><path d="M0 300 L560 280"/><path d="M0 346 L560 322"/><path d="M0 400 L560 372"/>
+<path d="M60 232 L-40 420"/><path d="M180 228 L120 420"/><path d="M300 224 L290 420"/><path d="M420 220 L460 420"/><path d="M530 216 L620 420"/></g>
+<path d="M0 230 L560 214 L560 250 L0 268Z" fill="#4c9a52"/><path d="M0 300 L560 280 L560 322 L0 346Z" fill="#5daa5a"/>
+<path d="M330 420 C320 360 360 300 350 222" stroke="#7cc4ef" stroke-width="10" fill="none" opacity=".55"/>
+<path d="M120 352 C190 300 260 300 300 258 S420 220 470 228" stroke="#fff" stroke-width="2" stroke-dasharray="6 7" fill="none" opacity=".7"/>
+<polygon points="168,140 312,140 352,300 128,300" fill="url(#sp)"/>
+<g fill="#bae6fd" opacity=".8"><circle cx="190" cy="190" r="2.4"/><circle cx="215" cy="230" r="2"/><circle cx="240" cy="200" r="2.6"/><circle cx="268" cy="245" r="2"/><circle cx="292" cy="190" r="2.2"/><circle cx="305" cy="262" r="2"/><circle cx="175" cy="262" r="2"/><circle cx="250" cy="282" r="2.4"/><circle cx="320" cy="225" r="2"/></g>
+<g transform="translate(240 118)">
+<g stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"><path d="M-30 -8 L-92 -30"/><path d="M30 -8 L92 -30"/><path d="M-30 8 L-82 30"/><path d="M30 8 L82 30"/></g>
+<g fill="#e2e8f0" opacity=".55"><ellipse cx="-92" cy="-34" rx="42" ry="6"/><ellipse cx="92" cy="-34" rx="42" ry="6"/><ellipse cx="-82" cy="26" rx="40" ry="6"/><ellipse cx="82" cy="26" rx="40" ry="6"/></g>
+<g fill="#334155"><rect x="-96" y="-36" width="8" height="10" rx="2"/><rect x="88" y="-36" width="8" height="10" rx="2"/><rect x="-86" y="24" width="8" height="10" rx="2"/><rect x="78" y="24" width="8" height="10" rx="2"/></g>
+<rect x="-36" y="-20" width="72" height="40" rx="12" fill="#f8fafc"/><rect x="-24" y="18" width="48" height="22" rx="6" fill="#0EA5E9"/>
+<rect x="-30" y="42" width="60" height="5" rx="2.5" fill="#94a3b8"/><circle cx="0" cy="-2" r="6" fill="#0F294A"/></g>
+<g transform="translate(470 210)"><path d="M0 0 C-14 -16 -14 -34 0 -38 C14 -34 14 -16 0 0Z" fill="#f43f5e"/><circle cx="0" cy="-25" r="5" fill="#fff"/></g>
+<g font-family="IBM Plex Sans Thai,sans-serif" font-size="13" font-weight="600">
+<rect x="22" y="22" width="174" height="56" rx="12" fill="#fff"/><text x="36" y="45" fill="#0F294A">นาข้าว 50 ไร่ · สุพรรณบุรี</text><text x="36" y="66" fill="#15803d">นอกเขตห้ามบิน · ลม 9 กม./ชม.</text>
+<rect x="356" y="346" width="182" height="50" rx="12" fill="#0F294A" opacity=".92"/><text x="372" y="368" fill="#7dd3fc">DJI Agras T40 · นักบิน CAAT</text><text x="372" y="386" fill="#fff">พ่นแล้ว 31/50 ไร่</text></g>
+</svg></div>
+</div></div>
+
+<div class="sec"><div class="wrap">
+<div class="sh"><div><h2>บริการแนะนำ</h2><p class="mut sm" style="margin:6px 0 0">ผู้ให้บริการทุกรายผ่านการตรวจใบอนุญาตนักบินและทะเบียนโดรนแล้ว · ข้อมูลในต้นแบบนี้เป็นข้อมูลจำลอง</p></div>
+<div class="chips" id="hchips"></div></div>
+<div class="grid3" id="svcs"></div>
+</div></div>
+
+<div class="sec" style="padding-top:0"><div class="wrap">
+<h2 style="margin-bottom:20px">จองครั้งเดียว ติดตามได้จนจบงาน</h2>
+<div class="how">
+<div><b>1</b><h3>ค้นหาและตรวจสอบ</h3><p class="mut sm">ปักหมุดพื้นที่ เช็กเขตห้ามบินและพยากรณ์อากาศวันบิน</p></div>
+<div><b>2</b><h3>จองและชำระ</h3><p class="mut sm">จ่ายผ่าน PromptPay เงินพักใน Escrow จนกว่างานเสร็จ</p></div>
+<div><b>3</b><h3>ปฏิบัติภารกิจ</h3><p class="mut sm">ติดตามสถานะเรียลไทม์ พร้อมไฟล์ RTK และภาพหน้างาน</p></div>
+<div><b>4</b><h3>ส่งมอบและรีวิว</h3><p class="mut sm">ยืนยันรับงาน ระบบโอนเงินให้นักบิน แล้วให้คะแนน</p></div>
+</div></div></div>
+<footer><div class="wrap row" style="justify-content:space-between"><span>© 2569 Air Drop · ต้นแบบเพื่อการนำเสนอ</span><span>ข้อมูลผู้ใช้ ราคา และเอกสารทั้งหมดเป็นข้อมูลจำลอง</span></div></footer>
+</section>
+
+<!-- ============ DASH COMMON ============ -->
+<style>
+.dh{background:var(--navy);color:#fff;padding:26px 0 70px}
+.dh .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+.dh h1{font-size:clamp(26px,4vw,36px)}.dh p{margin:6px 0 0;color:#e2edf8}
+.av{width:52px;height:52px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.body{margin-top:-46px;padding-bottom:56px}
+.g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:grid;gap:18px}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.f2 .full{grid-column:1/-1}
+@media(max-width:520px){.f2{grid-template-columns:minmax(0,1fr)}}
+.map{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.zs{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin-top:12px;font-size:14px}
+.zs.ok{background:var(--okbg);color:var(--ok)}.zs.bad{background:var(--badbg);color:var(--bad)}.zs b{display:block;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.seg button{background:var(--bg);border:1.5px solid var(--line);font-size:14px;text-align:start;padding:8px 12px;line-height:1.3}
+.seg button[aria-pressed=true]{border-color:var(--sky);background:var(--soft);color:var(--skyd)}
+.seg button[data-z=nfz][aria-pressed=true]{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.wx{background:linear-gradient(160deg,#0F294A,#155a8f);color:#fff;border:0}
+.wx .big{font-size:52px;font-weight:700;line-height:1}
+.wxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.wxg div{background:#ffffff14;border-radius:10px;padding:10px}.wxg b{display:block;font-size:20px}.wxg span{font-size:13px;color:#e2edf8}
+.hr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:13px;text-align:center;color:#e2edf8}.hr b{display:block;color:#fff;font-size:14px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:15px}
+.ln.t{border-top:1.5px dashed var(--line);margin-top:6px;padding-top:14px;font-size:18px;font-weight:700}
+.ln .neg{color:var(--ok)}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:8px 0 18px}
+.tl li{list-style:none;position:relative;text-align:center;padding:0 4px;font-size:13px}
+.tl li::before{content:"";position:absolute;top:17px;left:-50%;right:50%;height:3px;background:var(--line)}
+.tl li:first-child::before{display:none}.tl li.d::before,.tl li.c::before{background:var(--sky)}
+.tl .dot{position:relative;width:36px;height:36px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:700;background:var(--bg);border:2px solid var(--line);color:var(--mut)}
+.tl li.d .dot{background:var(--sky);border-color:var(--sky);color:#fff}.tl li.c .dot{border-color:var(--sky);color:var(--sky);background:var(--card);box-shadow:0 0 0 5px color-mix(in srgb,var(--sky) 20%,transparent)}
+.tl b{display:block;font-size:14px;line-height:1.25}.tl li.c b{color:var(--skyd)}
+@media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr)}.tl li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;text-align:start;padding:0 0 14px}.tl li::before{left:17px;right:auto;width:3px;height:auto;top:-14px;bottom:auto;height:14px}.tl .dot{margin:0}}
+.strs{display:flex;gap:4px}.strs button{background:none;padding:0;min-height:44px;width:44px;font-size:32px;color:var(--line);line-height:1}.strs button.on{color:#f59e0b}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px #0004}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#mdl{position:fixed;inset:0;background:#06142699;display:none;place-items:center;z-index:50;padding:16px}
+#mdl.on{display:grid}#mdl .box{background:var(--card);border-radius:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:24px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+
+<!-- ============ CUSTOMER ============ -->
+<section id="v-customer" hidden>
+<div class="dh"><div class="wrap">
+<div class="row" style="gap:14px"><div class="av">สว</div><div><h1>สวัสดี คุณสมชาย</h1><p>สร้างคำขอจ้างงาน ตรวจพื้นที่บิน และติดตามงานของคุณ</p></div></div>
+<span class="pill ok" style="background:#123f2c;color:#86efac">ยืนยันตัวตน (KYC) แล้ว</span>
+</div></div>
+<div class="wrap body"><div class="g2">
+<div class="col">
+<div class="card">
+<div class="ch"><h3>สร้างคำขอจ้างงาน</h3><span class="pill" id="c-code">AD-2026-0842</span></div>
+<form class="f2" id="cform">
+<div class="full"><label for="f-svc">บริการ</label><select id="f-svc"></select></div>
+<div><label for="f-date">วันที่ปฏิบัติงาน</label><input type="date" id="f-date"></div>
+<div><label for="f-qty" id="f-ql">จำนวน (ไร่)</label><input type="number" id="f-qty" min="1" inputmode="numeric"></div>
+<div class="full"><label for="f-loc">ที่ตั้งแปลง</label><input id="f-loc"></div>
+<div class="full"><label for="f-note">รายละเอียดจุดสังเกตพื้นที่</label><textarea id="f-note" rows="3"></textarea></div>
+<div class="full row"><button class="b2" type="submit">บันทึกการแก้ไขคำขอ</button><span class="note">ราคาและสรุปค่าใช้จ่ายอัปเดตทันทีเมื่อแก้ไข</span></div>
+</form>
+</div>
+<div class="card">
+<div class="ch"><h3>แผนที่พิกัด GPS และเขตห้ามบิน</h3><span class="note">จำลองการตรวจสอบ</span></div>
+<div class="seg">
+<button data-act="zone" data-z="ok">ปักหมุดพื้นที่บินปกติ<br><span class="xs mut">แปลงนา อ.บางปลาม้า</span></button>
+<button data-act="zone" data-z="nfz">จำลองเขตห้ามบินใกล้สนามบิน<br><span class="xs mut">ใกล้ท่าอากาศยานดอนเมือง</span></button>
+</div>
+<div class="map" id="c-map"></div>
+<div id="c-zs"></div>
+</div>
+</div>
+<div class="col">
+<div class="card wx" id="c-wx"></div>
+<div class="card" id="c-sum"></div>
+</div>
+</div>
+<div class="card" style="margin-top:18px" id="c-tl"></div>
+</div>
+</section>
+
+<!-- ============ PROVIDER ============ -->
+<section id="v-provider" hidden>
+<div class="dh"><div class="wrap">
+<div class="row" style="gap:14px"><div class="av">กศ</div><div><h1>กิตติพงษ์ ศรีสุข</h1><p>นักบินและเจ้าของโดรน DJI Agras T40 · สุพรรณบุรี</p></div></div>
+<div class="row"><span class="pill ok" style="background:#123f2c;color:#86efac">ใบอนุญาต CAAT ผ่านการตรวจ</span><span class="pill" style="background:#163a63;color:#7dd3fc">★ 4.9 · 128 รีวิว</span></div>
+</div></div>
+<div class="wrap body"><div class="g2">
+<div class="card" id="p-req"></div>
+<div class="col"><div class="card" id="p-mis"></div><div class="card" id="p-earn"></div></div>
+</div></div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<style>
+.adm{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{background:var(--navy);color:#eaf3fc;padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.side .logo{color:#fff;font-size:19px;padding:0 8px 16px}
+.side button{background:none;color:inherit;text-align:start;font-weight:500;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.side button[aria-current=true]{background:#163a63;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--sky)}
+.side .cnt{background:var(--sky);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
+.amain{padding:26px clamp(16px,3vw,34px) 56px;display:grid;gap:18px;align-content:start}
+@media(max-width:820px){.adm{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;padding:10px}.side .logo{display:none}.side button{flex:none}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi .card{padding:16px}.kpi b{display:block;font-size:clamp(22px,2.2vw,27px);white-space:nowrap;line-height:1.15;margin:4px 0}
+.kpi .hi{background:var(--navy);color:#fff;border:0}.kpi .hi .mut{color:#dbe8f5}
+.vb{display:flex;align-items:end;gap:10px;height:210px;padding-top:24px}
+.vb div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:end;font-size:13px}
+.vb i{display:block;width:100%;max-width:54px;background:var(--soft);border-radius:8px 8px 0 0;border:1.5px solid var(--sky);border-bottom:0}
+.vb div:last-child i{background:var(--sky)}
+.hb{display:grid;gap:10px}.hb div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.hb i{display:block;height:12px;border-radius:6px;background:var(--sky)}.hb.r i{background:var(--bad);opacity:.75}
+.g3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:1100px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3>:first-child{grid-column:1/-1}}
+@media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}}
+.ab{min-height:36px;padding:0 12px;font-size:13px}
+.pdf{background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:6px;padding:26px;position:relative;overflow:hidden;font-size:14px}
+.pdf::after{content:"ตัวอย่าง";position:absolute;inset:0;display:grid;place-items:center;font-size:72px;font-weight:700;color:#0EA5E922;transform:rotate(-24deg);pointer-events:none}
+</style>
+<section id="v-admin" hidden>
+<div class="adm">
+<aside class="side">
+<div class="logo">Air Drop Admin</div>
+<button data-act="atab" data-t="rep">ตรวจสอบคำขอและรายงาน <span class="cnt" id="n-rep">1</span></button>
+<button data-act="atab" data-t="doc">จัดการบริการและโดรน <span class="cnt" id="n-doc">4</span></button>
+<button data-act="atab" data-t="usr">จัดการผู้ใช้และสิทธิ์</button>
+</aside>
+<div class="amain" id="a-main"></div>
+</div>
+</section>
+
+<div id="mdl" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>'฿'+Math.round(n).toLocaleString('en-US');
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thDate=s=>{const [y,m,d]=s.split('-').map(Number);return d+' '+TH_M[m-1]+' '+(y+543)};
+
+const SV=[
+{id:'spray',m:'daas',name:'พ่นปุ๋ยและสารชีวภัณฑ์',drone:'DJI Agras T40',price:120,unit:'ไร่',q:50,rate:4.9,rev:128,who:'กิตติพงษ์ ศรีสุข',prov:'สุพรรณบุรี',c1:'#15803d',c2:'#4ade80',tag:'เกษตร'},
+{id:'map',m:'daas',name:'สำรวจพื้นที่ 3D Mapping RTK',drone:'DJI Matrice 350 RTK + Zenmuse P1',price:350,unit:'ไร่',q:50,rate:4.8,rev:64,who:'ธนากร มีสุข',prov:'ขอนแก่น',c1:'#0F294A',c2:'#0EA5E9',tag:'สำรวจ'},
+{id:'video',m:'daas',name:'ถ่ายวิดีโอโฆษณา 4K',drone:'DJI Inspire 3',price:6500,unit:'งาน',q:1,rate:4.9,rev:91,who:'ณัฐวุฒิ แสงทอง',prov:'กรุงเทพฯ',c1:'#7c2d12',c2:'#f97316',tag:'สื่อ'},
+{id:'thermal',m:'daas',name:'ตรวจแผงโซลาร์ด้วยกล้องความร้อน',drone:'DJI Mavic 3T',price:4500,unit:'งาน',q:1,rate:4.8,rev:36,who:'ศิริพร คำแก้ว',prov:'นครราชสีมา',c1:'#9f1239',c2:'#fb7185',tag:'ตรวจสอบ'},
+{id:'r-m3e',m:'rent',name:'เช่าเครื่อง DJI Mavic 3 Enterprise',drone:'พร้อมแบต 3 ก้อน + ศูนย์ชาร์จ',price:1800,unit:'วัน',q:2,rate:4.7,rev:42,who:'สกายเรนทัล นครปฐม',prov:'นครปฐม',c1:'#1e3a8a',c2:'#60a5fa',tag:'เช่าเครื่อง'},
+{id:'r-t25',m:'rent',name:'เช่าเครื่อง DJI Agras T25',drone:'ผู้เช่าต้องมีใบอนุญาต CAAT',price:2500,unit:'วัน',q:2,rate:4.6,rev:27,who:'อนุชา บุญเรือง',prov:'ชัยนาท',c1:'#065f46',c2:'#34d399',tag:'เช่าเครื่อง'}];
+const svc=()=>SV.find(x=>x.id===S.svc);
+
+const init=()=>({svc:'spray',qty:50,date:'2026-12-20',loc:'ต.บางใหญ่ อ.บางปลาม้า จ.สุพรรณบุรี',note:'แปลงนาติดคลองชลประทานด้านทิศเหนือ มีสายไฟแรงสูงห่างแปลงราว 200 ม. ทางเข้าเป็นถนนลูกรังข้างวัด จุดขึ้นลงโดรนใช้ลานตากข้าวหน้าบ้าน',
+zone:'ok',promo:false,perr:'',paid:false,acc:false,rej:false,m:0,up:0,conf:false,stars:0,rated:false,review:'',t:{ขอราคา:'09:12'},
+hm:'all',adm:'rep',disp:null,q:'',rf:'all',
+docs:[
+{id:1,n:'อนุชา บุญเรือง',k:'ใบอนุญาตนักบิน CAAT',no:'UAS-RP-67-0915',d:'12 ธ.ค. 2569',ex:'11 ธ.ค. 2571',st:'pending'},
+{id:2,n:'อนุชา บุญเรือง',k:'ทะเบียนโดรน กสทช. · DJI Agras T25',no:'NBTC-UAV-22814',d:'12 ธ.ค. 2569',ex:'—',st:'pending'},
+{id:3,n:'ศิริพร คำแก้ว',k:'ใบอนุญาตนักบิน CAAT',no:'UAS-RP-67-1107',d:'13 ธ.ค. 2569',ex:'02 ก.พ. 2571',st:'pending'},
+{id:4,n:'ศิริพร คำแก้ว',k:'ทะเบียนโดรน กสทช. · DJI Mavic 3T',no:'NBTC-UAV-23177',d:'13 ธ.ค. 2569',ex:'—',st:'pending'},
+{id:5,n:'ธนากร มีสุข',k:'ใบอนุญาตนักบิน CAAT',no:'UAS-RP-66-0552',d:'02 ธ.ค. 2569',ex:'19 ส.ค. 2570',st:'ok'},
+{id:6,n:'ปิยะพงษ์ ศรีวงศ์',k:'ใบอนุญาตนักบิน CAAT',no:'UAS-RP-64-0218',d:'30 พ.ย. 2569',ex:'15 พ.ย. 2569',st:'no',why:'เอกสารหมดอายุ'}],
+users:[
+{n:'สมชาย วัฒนากูล',e:'somchai.w@mail.co.th',r:'Customer',p:'สุพรรณบุรี',j:'ส.ค. 2569',on:true},
+{n:'วิไลวรรณ ทองดี',e:'wilaiwan.t@mail.co.th',r:'Customer',p:'ขอนแก่น',j:'ก.ค. 2569',on:true},
+{n:'ประเสริฐ แก้วมณี',e:'prasert.k@mail.co.th',r:'Customer',p:'ชัยนาท',j:'ก.ย. 2569',on:true},
+{n:'บริษัท กรีนโฮม จำกัด',e:'marketing@greenhome.example',r:'Customer',p:'กรุงเทพฯ',j:'ต.ค. 2569',on:true},
+{n:'สุรเชษฐ์ ใจดี',e:'surachet.j@mail.co.th',r:'Customer',p:'นครปฐม',j:'พ.ย. 2569',on:false},
+{n:'กิตติพงษ์ ศรีสุข',e:'kittipong.pilot@mail.co.th',r:'Provider',p:'สุพรรณบุรี',j:'ก.ค. 2569',on:true},
+{n:'ธนากร มีสุข',e:'thanakorn.survey@mail.co.th',r:'Provider',p:'ขอนแก่น',j:'ก.ค. 2569',on:true},
+{n:'ณัฐวุฒิ แสงทอง',e:'nattawut.film@mail.co.th',r:'Provider',p:'กรุงเทพฯ',j:'ส.ค. 2569',on:true},
+{n:'อนุชา บุญเรือง',e:'anucha.b@mail.co.th',r:'Provider',p:'ชัยนาท',j:'ธ.ค. 2569',on:true},
+{n:'ปิยะพงษ์ ศรีวงศ์',e:'piyapong.s@mail.co.th',r:'Provider',p:'ลพบุรี',j:'ก.ย. 2569',on:false},
+{n:'พัชรพล อินทรประเสริฐ',e:'patcharapol@airdrop.example',r:'Admin',p:'กรุงเทพฯ',j:'มิ.ย. 2569',on:true,me:true}]});
+let S=init();
+
+/* ---------- helpers ---------- */
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const modal=h=>{$('#mbox').innerHTML=h;$('#mdl').classList.add('on');setTimeout(()=>$('#mbox').querySelector('button,input')?.focus(),30)};
+const close=()=>$('#mdl').classList.remove('on');
+$('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const cost=()=>{const s=svc(),base=s.price*S.qty,fee=Math.round(base*.03),disc=S.promo?200:0;return{base,fee,disc,tot:base+fee-disc}};
+const prog=()=>{let d=S.t.ขอราคา?1:0;if(S.paid){d=2;if(S.acc){d=3;if(S.m>=1){d=4;if(S.m>=4){d=5;if(S.conf)d=6}}}}return d};
+const CK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const STEPS=['ขอราคา','ชำระเงิน (Escrow)','นักบินรับงาน','กำลังปฏิบัติภารกิจ','ส่งมอบงาน','เสร็จสิ้น'];
+
+const mapSVG=(z,sm)=>{
+const nfz=z==='nfz',px=nfz?300:290,py=nfz?176:170;
+let f='';const cols=['#cfe8b6','#b9df9b','#d7ecc4','#a9d48a','#c4e4a8'];
+if(!nfz){for(let r=0;r<5;r++)for(let c=0;c<7;c++)f+=`<rect x="${c*88+(r%2?-20:0)}" y="${r*70}" width="84" height="66" fill="${cols[(r*3+c)%5]}"/>`;}
+else{f=`<rect width="600" height="340" fill="#e7ebe3"/>`;for(let i=0;i<9;i++)f+=`<rect x="${(i*71)%560}" y="${(i*53)%300}" width="${40+i%3*14}" height="${28+i%2*12}" fill="#d4d9cf" rx="2"/>`;}
+return `<svg viewBox="0 0 600 340" role="img" aria-label="${nfz?'แผนที่จำลอง หมุดอยู่ในเขตห้ามบินใกล้สนามบิน':'แผนที่จำลอง หมุดอยู่บนแปลงนาปกติ'}" style="width:100%;height:auto">
+<rect width="600" height="340" fill="#dcefcf"/>${f}
+<path d="M-10 ${nfz?300:60} C150 ${nfz?280:90} 330 ${nfz?320:40} 610 ${nfz?290:72}" stroke="#7cc4ef" stroke-width="14" fill="none"/>
+<path d="M120 -10 L180 350" stroke="#fff" stroke-width="9"/><path d="M120 -10 L180 350" stroke="#f1d58a" stroke-width="2" stroke-dasharray="8 8"/>
+${nfz?`<circle cx="410" cy="150" r="150" fill="#dc2626" fill-opacity=".14" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 7"/>
+<g transform="rotate(-20 410 150)"><rect x="330" y="138" width="170" height="20" rx="3" fill="#475569"/><path d="M340 148 H490" stroke="#fff" stroke-width="2" stroke-dasharray="12 8"/><rect x="360" y="172" width="120" height="12" rx="3" fill="#64748b"/></g>
+<rect x="452" y="18" width="136" height="44" rx="8" fill="#dc2626"/><text x="464" y="36" fill="#fff" font-size="12" font-weight="700" font-family="IBM Plex Sans Thai,sans-serif">NO-FLY ZONE</text><text x="464" y="53" fill="#fff" font-size="11" font-family="IBM Plex Sans Thai,sans-serif">รัศมี 9 กม. · DMK</text>`
+:`<polygon points="240,128 350,120 358,214 232,222" fill="#0EA5E9" fill-opacity=".22" stroke="#0EA5E9" stroke-width="2.5" stroke-dasharray="7 5"/>`}
+<g transform="translate(${px} ${py})"><ellipse cx="0" cy="2" rx="9" ry="3" fill="#0004"/><path d="M0 0 C-16 -18 -16 -40 0 -44 C16 -40 16 -18 0 0Z" fill="${nfz?'#dc2626':'#0F294A'}"/><circle cx="0" cy="-29" r="6" fill="#fff"/></g>
+${sm?'':`<rect x="12" y="290" width="${nfz?212:200}" height="38" rx="8" fill="#fff" opacity=".95"/><text x="24" y="314" fill="#0F294A" font-size="13" font-weight="600" font-family="IBM Plex Sans Thai,sans-serif">${nfz?'13.9480° N, 100.5900° E':'14.3921° N, 100.1563° E'}</text>
+<g transform="translate(560 300)" font-family="sans-serif"><circle r="18" fill="#fff" opacity=".95"/><path d="M0 -12 L5 2 L0 -1 L-5 2Z" fill="#0F294A"/><text y="13" text-anchor="middle" font-size="9" font-weight="700" fill="#0F294A">N</text></g>`}
+</svg>`};
+
+/* ---------- HOME ---------- */
+const rHome=()=>{
+document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.hm));
+$('#hchips').innerHTML=[['all','ทั้งหมด'],['daas','เช่าพร้อมนักบิน'],['rent','เช่าเฉพาะเครื่อง']].map(([k,l])=>`<button data-act="hmode" data-m="${k}" aria-pressed="${S.hm===k}">${l}</button>`).join('');
+$('#svcs').innerHTML=SV.filter(s=>S.hm==='all'||s.m===S.hm).map(s=>`<article class="card svc">
+<div class="th" style="background:linear-gradient(135deg,${s.c1},${s.c2})"><span class="pill" style="background:#ffffffdd;color:${s.c1}">${s.m==='daas'?'พร้อมนักบิน':'เฉพาะเครื่อง'}</span>
+<svg width="70" height="44" viewBox="0 0 70 44" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"><ellipse cx="12" cy="8" rx="11" ry="3"/><ellipse cx="58" cy="8" rx="11" ry="3"/><path d="M12 11 L28 20 M58 11 L42 20"/><rect x="26" y="16" width="18" height="12" rx="4" fill="#fff"/><path d="M30 28 L28 36 M40 28 L42 36"/></svg></div>
+<div class="bd"><span class="xs mut">${s.tag} · ${s.drone}</span><h3>${s.name}</h3>
+<div class="row" style="gap:8px"><span class="pill ok">✓ ใบอนุญาต CAAT</span><span class="stars">★ ${s.rate} <span style="font-weight:500;color:var(--ink)">(${s.rev} รีวิว)</span></span></div>
+<span class="sm mut">${s.who} · ${s.prov}</span>
+<div class="ft"><div class="price">${fmt(s.price)}<small>/${s.unit}</small></div><button class="b1" data-act="book" data-id="${s.id}">จองบริการนี้</button></div></div></article>`).join('');
+};
+
+/* ---------- CUSTOMER ---------- */
+const fillForm=()=>{
+$('#f-svc').innerHTML=SV.map(s=>`<option value="${s.id}">${s.name} — ${fmt(s.price)}/${s.unit}${s.m==='rent'?' (เช่าเฉพาะเครื่อง)':''}</option>`).join('');
+$('#f-svc').value=S.svc;$('#f-date').value=S.date;$('#f-qty').value=S.qty;$('#f-loc').value=S.loc;$('#f-note').value=S.note;
+};
+const rCust=()=>{
+const s=svc(),c=cost(),nfz=S.zone==='nfz',d=prog();
+$('#f-ql').textContent='จำนวน ('+s.unit+')';
+document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===S.zone));
+$('#c-map').innerHTML=mapSVG(S.zone);
+$('#c-zs').innerHTML=nfz?`<div class="zs bad" role="alert"><b>!</b><div><b>No-Fly Zone — ไม่สามารถจองได้</b>พิกัดอยู่ห่างท่าอากาศยานดอนเมือง 4.2 กม. อยู่ในรัศมีห้ามบิน 9 กม. ระบบจะไม่ตัดเงิน หากชำระแล้วจะคืนเงินอัตโนมัติ</div></div>`
+:`<div class="zs ok"><b>✓</b><div><b>ผ่านการตรวจสอบ CAAT</b>อยู่นอกเขตห้ามบิน ห่างสนามบินใกล้สุด 58 กม. · เพดานบินแนะนำไม่เกิน 30 ม.</div></div>`;
+$('#c-wx').innerHTML=`<div class="ch" style="margin-bottom:6px"><h3>พยากรณ์อากาศวันบิน</h3><span class="xs" style="color:#e2edf8">${thDate(S.date)} · บางปลาม้า</span></div>
+<div class="row" style="justify-content:space-between"><div class="big">29°C</div><span class="pill ok" style="background:#16a34a;color:#fff;font-size:14px;padding:6px 14px">✓ เหมาะกับการบิน</span></div>
+<div class="wxg"><div><span>ความเร็วลม</span><b>9 กม./ชม.</b></div><div><span>โอกาสฝน</span><b>10%</b></div><div><span>ความชื้น</span><b>68%</b></div></div>
+<div class="hr">${[['06:00','6'],['08:00','8'],['10:00','9'],['12:00','12'],['14:00','14']].map(([h,w])=>`<div>${h}<b>${w}</b>กม./ชม.</div>`).join('')}</div>
+<p class="xs" style="color:#e2edf8;margin:10px 0 0">ช่วงแนะนำ 06:00–10:00 ลมต่ำกว่า 10 กม./ชม. เหมาะกับงานพ่น</p>`;
+$('#c-sum').innerHTML=`<div class="ch"><h3>สรุปค่าใช้จ่าย</h3><span class="pill">Escrow</span></div>
+<div class="ln"><span>${esc(s.name)}<br><span class="xs mut">${fmt(s.price)} × ${S.qty} ${s.unit}</span></span><b>${fmt(c.base)}</b></div>
+<div class="ln"><span>ค่าบริการแพลตฟอร์ม (3%)</span><span>${fmt(c.fee)}</span></div>
+${S.promo?`<div class="ln"><span>โค้ดส่วนลด AIRDROP200 <button class="ab b2" data-act="unpromo" style="margin-inline-start:6px">ลบ</button></span><b class="neg">−${fmt(c.disc)}</b></div>`:''}
+<div class="ln t"><span>ยอดชำระทั้งหมด</span><span>${fmt(c.tot)}</span></div>
+${S.promo||S.paid?'':`<div style="display:flex;gap:8px;margin:10px 0 4px"><input id="promo" placeholder="กรอกโค้ดส่วนลด เช่น AIRDROP200" aria-label="โค้ดส่วนลด"><button class="bn" data-act="promo">ใช้โค้ด</button></div>${S.perr?`<p class="xs" style="color:var(--bad);margin:0">${S.perr}</p>`:''}`}
+<div style="margin-top:14px">${S.paid?`<div class="zs ok" style="margin:0"><b>✓</b><div><b>ชำระแล้ว ${fmt(c.tot)} ผ่าน PromptPay</b>เงินพักอยู่ใน Escrow จะโอนให้นักบินเมื่อคุณยืนยันรับงาน</div></div>`
+:`<button class="b1" style="width:100%;min-height:52px;font-size:17px" data-act="pay" ${nfz?'disabled':''}>ชำระผ่าน PromptPay · ${fmt(c.tot)}</button>
+<p class="note" style="margin:8px 0 0">${nfz?'ปิดการชำระเงิน เพราะพิกัดอยู่ในเขตห้ามบิน':'เงินจะถูกพักไว้ในระบบ Escrow ยังไม่โอนให้นักบินจนกว่างานจะเสร็จ'}</p>`}</div>`;
+// timeline
+const act=d===1?(nfz?'':'<button class="b1" data-act="pay">ชำระเงินเพื่อไปขั้นถัดไป</button>')
+:d===5?'<button class="bk" data-act="confirm">ตรวจรับงาน & ปล่อยเงินให้นักบิน</button>'
+:d<5&&d>1?`<button class="b2" data-act="next">จำลองขั้นต่อไป</button><span class="note">หรือสลับไปหน้านักบินเพื่อกดรับงานและอัปเดตภารกิจเอง</span>`:'';
+const tm=[S.t.ขอราคา,S.t.pay,S.t.acc,S.t.m1,S.t.m4,S.t.conf];
+$('#c-tl').innerHTML=`<div class="ch"><h3>ติดตามสถานะงาน ${'AD-2026-0842'}</h3><span class="pill ${d===6?'ok':''}">${d===6?'เสร็จสิ้น':'ขั้นที่ '+Math.min(d+1,6)+' จาก 6'}</span></div>
+${S.rej&&!S.acc?`<div class="zs bad" style="margin:0 0 14px"><b>!</b><div><b>นักบินปฏิเสธงาน</b>ระบบกำลังจับคู่นักบินรายใหม่ในพื้นที่ เงินใน Escrow ยังปลอดภัย</div></div>`:''}
+<ol class="tl" style="padding:0">${STEPS.map((x,i)=>`<li class="${i<d?'d':i===d?'c':''}"><span class="dot">${i<d?CK:i+1}</span><div><b>${x}</b><span class="xs mut">${i<d&&tm[i]?'เวลา '+tm[i]:i===d?'กำลังรอ':'—'}</span></div></li>`).join('')}</ol>
+<div class="row">${act}</div>
+${d===5?'<p class="note">นักบินส่งไฟล์แล้ว: RTK_flightlog_0842.csv · ภาพหน้างาน 14 ไฟล์ · รายงานการพ่น.pdf</p>':''}
+${d===6?(S.rated?`<div class="card" style="background:var(--bg);margin-top:8px"><div class="stars" style="font-size:20px">${'★'.repeat(S.stars)}<span style="color:var(--line)">${'★'.repeat(5-S.stars)}</span></div><p style="margin:6px 0 0">${esc(S.review||'(ไม่มีข้อความ)')}</p><p class="note" style="margin:6px 0 0">ขอบคุณสำหรับรีวิว · เผยแพร่บนหน้าบริการของกิตติพงษ์แล้ว</p></div>`
+:`<div style="border-top:1px solid var(--line);padding-top:16px;margin-top:4px"><h3>ให้คะแนนนักบิน</h3>
+<div class="strs" role="radiogroup" aria-label="คะแนน">${[1,2,3,4,5].map(i=>`<button role="radio" aria-checked="${S.stars===i}" aria-label="${i} ดาว" class="${i<=S.stars?'on':''}" data-act="star" data-v="${i}">★</button>`).join('')}</div>
+<label for="rv" style="margin-top:8px">เขียนรีวิว</label><textarea id="rv" rows="3" placeholder="เช่น บินตรงเวลา พ่นทั่วแปลง สื่อสารดี">${esc(S.review)}</textarea>
+<button class="b1" style="margin-top:10px" data-act="rate" ${S.stars?'':'disabled'}>ส่งรีวิว</button></div>`):''}`;
+};
+
+/* ---------- PROVIDER ---------- */
+const rProv=()=>{
+const s=svc(),base=s.price*S.qty,com=Math.round(base*.15),d=prog();
+const st=S.acc?'<span class="pill ok">รับงานแล้ว</span>':S.rej?'<span class="pill bad">ปฏิเสธแล้ว</span>':'<span class="pill warn">คำขอใหม่ · รอตอบภายใน 2 ชม.</span>';
+$('#p-req').innerHTML=`<div class="ch"><div><span class="xs mut">รหัสงาน</span><h3>AD-2026-0842</h3></div>${st}</div>
+<h2 style="font-size:22px;margin-bottom:4px">${esc(s.name)} ${S.qty} ${s.unit}</h2>
+<p class="mut sm" style="margin:0 0 14px">${thDate(S.date)} · ${esc(S.loc)}</p>
+<div class="row" style="background:var(--bg);border-radius:12px;padding:12px;margin-bottom:14px"><div class="av" style="width:42px;height:42px;font-size:15px;color:#fff">สว</div>
+<div style="flex:1"><b>คุณสมชาย วัฒนากูล</b> <span class="pill ok">✓ ยืนยันตัวตนแล้ว</span><br><span class="xs mut">ลูกค้าใช้บริการ 3 ครั้ง · ★ 5.0 จากนักบิน</span></div>
+<span class="pill ${S.paid?'ok':'gr'}">${S.paid?'เงินอยู่ใน Escrow':'รอลูกค้าชำระเงิน'}</span></div>
+<div class="map">${mapSVG(S.zone,1)}</div>
+<div class="row" style="margin:12px 0;gap:8px">${S.zone==='nfz'?'<span class="pill bad">พื้นที่อยู่ในเขตห้ามบิน</span>':'<span class="pill ok">นอกเขตห้ามบิน</span>'}<span class="pill">29°C</span><span class="pill">ลม 9 กม./ชม.</span><span class="pill">ฝน 10%</span><span class="pill ok">เหมาะกับการบิน</span></div>
+<p class="sm" style="margin:0 0 16px"><b>จุดสังเกตพื้นที่:</b> <span class="mut">${esc(S.note)}</span></p>
+${S.acc?`<div class="zs ok" style="margin:0"><b>✓</b><div><b>ยืนยันรับงานเมื่อ ${S.t.acc}</b>ลูกค้าได้รับแจ้งแล้ว เริ่มอัปเดตภารกิจได้ที่แผงด้านขวา</div></div>`
+:S.rej?`<div class="row"><span class="sm mut">เหตุผล: ${esc(S.rej)}</span><button class="b2" data-act="unrej">เลิกทำ</button></div>`
+:`<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px"><button class="b1" data-act="accept" ${S.zone==='nfz'?'disabled':''}>ยืนยันรับงาน</button><button class="b2" data-act="reject">ปฏิเสธ</button></div>${S.zone==='nfz'?'<p class="note">รับงานไม่ได้ เพราะพิกัดอยู่ในเขตห้ามบิน</p>':''}`}`;
+const MS=['เริ่มบิน','บินเสร็จ','อัปโหลดไฟล์งาน (RTK/ภาพหน้างาน)','ส่งมอบ'];
+$('#p-mis').innerHTML=`<div class="ch"><h3>อัปเดตสถานะภารกิจ</h3><span class="pill ${S.m===4?'ok':''}">${S.m}/4</span></div>
+${S.acc?'':'<p class="note" style="margin-top:0">กด "ยืนยันรับงาน" ก่อน จึงจะอัปเดตภารกิจได้</p>'}
+<div style="display:grid;gap:10px">${MS.map((x,i)=>{const done=i<S.m,cur=S.acc&&i===S.m;return `<div class="row" style="border:1.5px solid ${done?'var(--sky)':'var(--line)'};background:${done?'var(--soft)':'transparent'};border-radius:12px;padding:10px 12px;justify-content:space-between">
+<div class="row" style="gap:10px"><span class="dot" style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:${done?'var(--sky)':'var(--bg)'};color:${done?'#fff':'var(--mut)'}">${done?'✓':i+1}</span><div><b class="sm">${x}</b><br><span class="xs mut">${done?'เวลา '+S.t['p'+i]:cur?'ขั้นถัดไป':'รอ'}</span></div></div>
+${cur?(i===2&&S.up>0&&S.up<100?`<div style="width:120px"><div style="height:8px;background:var(--line);border-radius:4px"><div style="height:8px;width:${S.up}%;background:var(--sky);border-radius:4px"></div></div><span class="xs mut">${S.up}%</span></div>`:`<button class="b1 ab" data-act="mis">${i===2?'อัปโหลด':'กด'+x}</button>`):''}</div>`}).join('')}</div>
+${S.m>=3?'<p class="note">ไฟล์ที่อัปโหลด: RTK_flightlog_0842.csv · ภาพหน้างาน 14 ไฟล์ · รายงานการพ่น.pdf</p>':''}
+${S.m===4?`<p class="sm" style="margin:10px 0 0;color:var(--ok)">${S.conf?'ลูกค้ายืนยันรับงานแล้ว':'ส่งมอบแล้ว — รอลูกค้าตรวจรับ'}</p>`:''}`;
+$('#p-earn').innerHTML=`<div class="ch"><h3>สรุปรายได้สุทธิ</h3><span class="pill ${S.conf?'ok':'warn'}">${S.conf?'โอนเข้าบัญชีแล้ว':'พักใน Escrow'}</span></div>
+<div class="ln"><span>ค่าจ้าง (${S.qty} ${s.unit} × ${fmt(s.price)})</span><b>${fmt(base)}</b></div>
+<div class="ln"><span>ค่าคอมมิชชันแพลตฟอร์ม 15%</span><span style="color:var(--bad)">−${fmt(com)}</span></div>
+<div class="ln t"><span>รายได้สุทธิ</span><span style="color:var(--skyd);font-size:24px">${fmt(base-com)}</span></div>
+<p class="note" style="margin:8px 0 0">รายได้สุทธิเดือน ธ.ค. 2569 (ไม่รวมงานนี้): ฿38,420 จาก 11 งาน</p>`;
+};
+
+/* ---------- ADMIN ---------- */
+const MON=[['ก.ค.',245000],['ส.ค.',268500],['ก.ย.',301200],['ต.ค.',322800],['พ.ย.',336000],['ธ.ค.',369000]];
+const PROV=[['สุพรรณบุรี',28],['นครปฐม',19],['ขอนแก่น',16],['เชียงใหม่',14],['กรุงเทพฯ',12],['อื่น ๆ',11]];
+const CAN=[['สภาพอากาศ',38],['ติด No-Fly Zone',24],['ลูกค้ายกเลิก',21],['นักบินไม่ว่าง',17]];
+const ordSt=()=>{const d=prog();if(S.rej&&!S.acc)return['bad','นักบินปฏิเสธ — รอจับคู่ใหม่'];return [[],['warn','รอชำระเงิน'],['','พักเงินใน Escrow'],['','นักบินรับงานแล้ว'],['','กำลังปฏิบัติภารกิจ'],['warn','ส่งมอบ — รอลูกค้าตรวจรับ'],['ok','เสร็จสิ้น']][d]};
+const ORD=()=>[
+['AD-2026-0842','สมชาย วัฒนากูล','กิตติพงษ์ ศรีสุข',svc().name+' '+S.qty+' '+svc().unit,svc().price*S.qty,...ordSt()],
+['AD-2026-0841','วิไลวรรณ ทองดี','ธนากร มีสุข','3D Mapping RTK 120 ไร่',42000,'ok','เสร็จสิ้น'],
+['AD-2026-0840','ประเสริฐ แก้วมณี','อนุชา บุญเรือง','พ่นสารชีวภัณฑ์ 80 ไร่',9600,...(S.disp?['ok','ปิดข้อพิพาท: '+S.disp]:['bad','ข้อพิพาท — รอ Admin ไกล่เกลี่ย'])],
+['AD-2026-0839','บริษัท กรีนโฮม จำกัด','ณัฐวุฒิ แสงทอง','ถ่ายวิดีโอโฆษณา 4K',6500,'gr','คืนเงินอัตโนมัติ — ติด No-Fly Zone'],
+['AD-2026-0838','มาลัย จันทร์เพ็ญ','กิตติพงษ์ ศรีสุข','พ่นปุ๋ย 30 ไร่',3600,'','พักเงินใน Escrow'],
+['AD-2026-0837','สุรเชษฐ์ ใจดี','สกายเรนทัล นครปฐม','เช่า Mavic 3E 2 วัน',3600,'gr','ยกเลิก — สภาพอากาศ']];
+const rAdmin=()=>{
+document.querySelectorAll('.side button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===S.adm));
+const pend=S.docs.filter(x=>x.st==='pending').length;$('#n-doc').textContent=pend;$('#n-doc').hidden=!pend;$('#n-rep').hidden=!!S.disp;
+const M=$('#a-main');
+if(S.adm==='rep'){const mx=Math.max(...MON.map(x=>x[1]));
+M.innerHTML=`<div><h2>GMV ครึ่งปีหลังทะลุ 1.8 ล้านบาท เดือน ธ.ค. โตต่อเนื่อง</h2><p class="mut sm" style="margin:6px 0 0">ข้อมูลจำลอง ก.ค.–ธ.ค. 2569 · อัปเดต 15 ธ.ค. 2569</p></div>
+<div class="kpi">
+<div class="card hi"><span class="sm mut">GMV รวม</span><b>฿1,842,500</b><span class="xs" style="color:#7dd3fc">ธ.ค. +9.8% จาก พ.ย.</span></div>
+<div class="card"><span class="sm mut">รายได้สุทธิแพลตฟอร์ม</span><b>฿276,375</b><span class="xs mut">15% ของ GMV</span></div>
+<div class="card"><span class="sm mut">Active Drones</span><b>214</b><span class="xs mut">+18 เดือนนี้</span></div>
+<div class="card"><span class="sm mut">Repeat Customer</span><b>46%</b><span class="xs mut">กลับมาจ้างซ้ำใน 90 วัน</span></div>
+<div class="card"><span class="sm mut">อัตรายกเลิกงาน</span><b>4.2%</b><span class="xs mut">เป้าหมายต่ำกว่า 5%</span></div></div>
+<div class="g3">
+<div class="card"><h3>GMV รายเดือน</h3><div class="vb">${MON.map(([m,v])=>`<div><span class="xs mut">${(v/1000).toFixed(0)}k</span><i style="height:${v/mx*82}%"></i><span>${m}</span></div>`).join('')}</div></div>
+<div class="card"><h3 style="margin-bottom:14px">สัดส่วนงานตามจังหวัด</h3><div class="hb">${PROV.map(([p,v])=>`<div><span>${p}</span><i style="width:${v/28*100}%"></i><span class="mut">${v}%</span></div>`).join('')}</div></div>
+<div class="card"><h3 style="margin-bottom:14px">สาเหตุการยกเลิกงาน</h3><div class="hb r">${CAN.map(([p,v])=>`<div><span>${p}</span><i style="width:${v/38*100}%"></i><span class="mut">${v}%</span></div>`).join('')}</div></div></div>
+<div class="card"><div class="ch"><h3>รายการคำสั่งจ้างและข้อพิพาท</h3><span class="note">คลิก "ไกล่เกลี่ย" เพื่อตัดสินข้อพิพาท</span></div>
+<div class="scroll"><table class="stack"><thead><tr><th>รหัส</th><th>ผู้จ้าง</th><th>ผู้ให้บริการ</th><th>งาน</th><th>มูลค่า</th><th>สถานะ</th><th></th></tr></thead><tbody>
+${ORD().map(o=>`<tr><td style="white-space:nowrap"><b>${o[0]}</b></td><td>${o[1]}</td><td>${o[2]}</td><td>${esc(o[3])}</td><td>${fmt(o[4])}</td><td><span class="pill ${o[5]}" style="white-space:normal">${o[6]}</span></td><td>${o[0]==='AD-2026-0840'&&!S.disp?'<button class="bn ab" data-act="disp">ไกล่เกลี่ย</button>':''}</td></tr>`).join('')}</tbody></table></div></div>`}
+else if(S.adm==='doc'){
+M.innerHTML=`<div><h2>ตรวจเอกสารนักบินและโดรน</h2><p class="mut sm" style="margin:6px 0 0">รอตรวจ ${pend} รายการ · ใบอนุญาตนักบิน (CAAT) และทะเบียนโดรน (กสทช.) · ข้อมูลจำลอง</p></div>
+<div class="card"><div class="scroll"><table class="stack"><thead><tr><th>ผู้ยื่น</th><th>เอกสาร</th><th>เลขที่</th><th>ยื่นเมื่อ</th><th>หมดอายุ</th><th>สถานะ</th><th>การจัดการ</th></tr></thead><tbody>
+${S.docs.map(x=>`<tr><td><b>${x.n}</b></td><td>${x.k}</td><td>${x.no}</td><td>${x.d}</td><td>${x.ex}</td>
+<td>${x.st==='ok'?'<span class="pill ok">อนุมัติแล้ว</span>':x.st==='no'?`<span class="pill bad">ปฏิเสธ</span><br><span class="xs mut">${esc(x.why||'')}</span>`:'<span class="pill warn">รอตรวจ</span>'}</td>
+<td><div class="row" style="gap:6px"><button class="b2 ab" data-act="pdf" data-id="${x.id}">ดูไฟล์ PDF</button>${x.st==='pending'?`<button class="bk ab" data-act="dok" data-id="${x.id}">อนุมัติ</button><button class="bd ab" data-act="dno" data-id="${x.id}">ปฏิเสธ</button>`:`<button class="b2 ab" data-act="dre" data-id="${x.id}">ตรวจใหม่</button>`}</div></td></tr>`).join('')}</tbody></table></div></div>`}
+else{
+M.innerHTML=`<div><h2>ผู้ใช้และสิทธิ์</h2><p class="mut sm" style="margin:6px 0 0">${S.users.length} บัญชี · ระงับอยู่ ${S.users.filter(u=>!u.on).length} บัญชี · ข้อมูลจำลอง</p></div>
+<div class="card"><div class="row" style="margin-bottom:14px"><input id="uq" type="search" placeholder="ค้นหาชื่อหรืออีเมล" style="flex:1 1 240px" aria-label="ค้นหาผู้ใช้">
+<div class="chips">${['all','Customer','Provider','Admin'].map(r=>`<button data-act="rf" data-r="${r}" aria-pressed="${S.rf===r}">${r==='all'?'ทั้งหมด':r}</button>`).join('')}</div></div>
+<div id="ut"></div></div>`;
+const q=$('#uq');q.value=S.q;q.addEventListener('input',()=>{S.q=q.value;rUsers()});rUsers();}
+};
+const rUsers=()=>{const q=S.q.trim().toLowerCase();const L=S.users.map((u,i)=>[u,i]).filter(([u])=>(S.rf==='all'||u.r===S.rf)&&(!q||u.n.toLowerCase().includes(q)||u.e.toLowerCase().includes(q)));
+$('#ut').innerHTML=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>บทบาท</th><th>จังหวัด</th><th>สมัคร</th><th>สถานะ</th><th></th></tr></thead><tbody>
+${L.map(([u,i])=>`<tr><td><b>${esc(u.n)}</b></td><td>${esc(u.e)}</td><td><span class="pill ${u.r==='Admin'?'':u.r==='Provider'?'warn':'gr'}">${u.r}</span></td><td>${u.p}</td><td>${u.j}</td><td>${u.on?'<span class="pill ok">ใช้งาน</span>':'<span class="pill bad">ระงับ</span>'}</td>
+<td>${u.me?'<span class="xs mut">บัญชีของคุณ</span>':u.on?`<button class="bd ab" data-act="usr" data-i="${i}">ระงับใช้งาน</button>`:`<button class="bk ab" data-act="usr" data-i="${i}">เปิดใช้งาน</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">ไม่พบผู้ใช้ที่ตรงกับคำค้น</p>'};
+
+/* ---------- render / routing ---------- */
+const all=()=>{rHome();rCust();rProv();rAdmin()};
+const route=()=>{let v=location.hash.slice(1);if(!['home','customer','provider','admin'].includes(v))v='home';
+['home','customer','provider','admin'].forEach(k=>$('#v-'+k).hidden=k!==v);
+document.querySelectorAll('#rs nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);
+
+const A={
+reset(){S=init();fillForm();all();close();toast('รีเซ็ตข้อมูลจำลองแล้ว')},
+hmode(b){S.hm=S.hm===b.dataset.m&&b.classList.contains('mode')?'all':b.dataset.m;rHome();if(b.classList.contains('mode'))$('#svcs').scrollIntoView({behavior:'smooth',block:'start'})},
+book(b){const s=SV.find(x=>x.id===b.dataset.id);S.svc=s.id;S.qty=s.q;fillForm();all();location.hash='customer';toast('เลือกบริการ: '+s.name)},
+zone(b){S.zone=b.dataset.z;all();if(S.zone==='nfz'&&S.paid&&!S.acc)toast('พิกัดอยู่ในเขตห้ามบิน — ระบบจะคืนเงินอัตโนมัติ')},
+promo(){const v=($('#promo').value||'').trim().toUpperCase();if(v==='AIRDROP200'){S.promo=true;S.perr='';toast('ใช้โค้ด AIRDROP200 ลด ฿200 แล้ว')}else{S.perr=v?'โค้ด "'+esc(v)+'" ไม่ถูกต้องหรือหมดอายุ':'กรุณากรอกโค้ดส่วนลด'}rCust()},
+unpromo(){S.promo=false;rCust()},
+pay(){if(S.zone==='nfz')return;const c=cost();let q='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const on=f?((x%6===0||y%6===0||x===20||y===20||x===14||y===14)||(x%7>1&&x%7<5&&y%7>1&&y%7<5)):((x*7+y*13+x*y)%5<2);if(on)q+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+modal(`<h2>ชำระผ่าน PromptPay</h2><p class="mut sm">สแกน QR ด้วยแอปธนาคาร · เงินจะพักไว้ใน Escrow ของ Air Drop</p>
+<div style="background:#fff;border-radius:14px;padding:18px;width:230px;margin:16px auto;border:1px solid var(--line)"><svg viewBox="-1 -1 23 23" width="194" height="194" fill="#0F294A" shape-rendering="crispEdges">${q}</svg><p style="text-align:center;margin:8px 0 0;color:#0F294A;font-weight:700">${fmt(c.tot)}</p></div>
+<p class="note" style="text-align:center">QR ตัวอย่างสำหรับต้นแบบ · ใช้ชำระจริงไม่ได้</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><button class="b2" data-act="x">ยกเลิก</button><button class="b1" data-act="paid">จำลองชำระสำเร็จ</button></div>`)},
+paid(){S.paid=true;S.t.pay=now();close();all();toast('ชำระเงินสำเร็จ — เงินพักอยู่ใน Escrow')},
+x(){close()},
+next(){if(!S.paid)return A.pay();if(!S.acc){S.acc=true;S.rej=false;S.t.acc=now();toast('นักบินกิตติพงษ์รับงานแล้ว')}else if(S.m<1){S.m=1;S.t.p0=S.t.m1=now();toast('นักบินเริ่มบินแล้ว')}else if(S.m<4){const t=now();for(let i=S.m;i<4;i++)S.t['p'+i]=t;S.m=4;S.t.m4=t;toast('นักบินส่งมอบงานแล้ว')}all()},
+confirm(){S.conf=true;S.t.conf=now();all();toast('ปล่อยเงินให้นักบินแล้ว — ให้คะแนนได้เลย')},
+star(b){S.review=$('#rv')?.value||S.review;S.stars=+b.dataset.v;rCust()},
+rate(){S.review=$('#rv').value.trim();S.rated=true;rCust();toast('ส่งรีวิว '+S.stars+' ดาวแล้ว')},
+accept(){S.acc=true;S.rej=false;S.t.acc=now();all();toast('ยืนยันรับงาน AD-2026-0842 แล้ว')},
+reject(){modal(`<h2>ปฏิเสธงาน AD-2026-0842</h2><p class="mut sm">เลือกเหตุผล ระบบจะแจ้งลูกค้าและจับคู่นักบินรายอื่นให้</p>
+<div style="display:grid;gap:8px;margin:14px 0">${['คิวงานเต็มในวันที่ระบุ','พื้นที่ไกลเกินรัศมีให้บริการ','โดรนอยู่ระหว่างซ่อมบำรุง','สภาพพื้นที่ไม่ปลอดภัย (สายไฟแรงสูง)'].map((r,i)=>`<label style="display:flex;gap:10px;align-items:center;font-weight:400;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0"><input type="radio" name="rr" value="${r}" ${i?'':'checked'} style="width:20px;min-height:20px">${r}</label>`).join('')}</div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><button class="b2" data-act="x">ยกเลิก</button><button class="bd" data-act="rejok">ยืนยันปฏิเสธ</button></div>`)},
+rejok(){S.rej=document.querySelector('input[name=rr]:checked').value;close();all();toast('ปฏิเสธงานแล้ว')},
+unrej(){S.rej=false;all()},
+mis(){const i=S.m;if(i===2){S.up=1;const tick=()=>{S.up=Math.min(100,S.up+12);if(S.up>=100){S.up=0;S.m=3;S.t.p2=now();all();toast('อัปโหลดไฟล์ RTK และภาพหน้างานแล้ว');return}rProv();setTimeout(tick,140)};tick();return}
+S.m=i+1;S.t['p'+i]=now();if(i===0)S.t.m1=S.t.p0;if(i===3)S.t.m4=S.t.p3;all();toast(['เริ่มบินแล้ว — ลูกค้าเห็นสถานะ "กำลังปฏิบัติภารกิจ"','บันทึกบินเสร็จแล้ว','','ส่งมอบงานแล้ว — รอลูกค้าตรวจรับ'][i])},
+atab(b){S.adm=b.dataset.t;rAdmin()},
+disp(){modal(`<h2>ไกล่เกลี่ยข้อพิพาท AD-2026-0840</h2><p class="mut sm">พ่นสารชีวภัณฑ์ 80 ไร่ · มูลค่า ฿9,600 · พักใน Escrow</p>
+<div style="display:grid;gap:10px;margin:14px 0" class="sm"><div class="card" style="padding:12px;background:var(--bg)"><b>ผู้จ้าง (ประเสริฐ):</b> แปลงด้านทิศใต้ไม่ได้รับการพ่นราว 9 ไร่</div>
+<div class="card" style="padding:12px;background:var(--bg)"><b>นักบิน (อนุชา):</b> ลมแรงเกิน 20 กม./ชม. ช่วงบ่าย จึงหยุดบินเพื่อความปลอดภัย</div>
+<div class="card" style="padding:12px;background:var(--bg)"><b>หลักฐานระบบ:</b> Flight log ครอบคลุม 71/80 ไร่ · ภาพหน้างาน 8 ไฟล์</div></div>
+<div style="display:grid;gap:8px"><button class="b1" data-act="dres" data-r="คืนเงินบางส่วน ฿1,080">คืนเงินบางส่วนแก่ผู้จ้าง ฿1,080 (9 ไร่)</button><button class="b2" data-act="dres" data-r="โอนเต็มจำนวนให้นักบิน">โอนเต็มจำนวนให้นักบิน</button><button class="b2" data-act="dres" data-r="คืนเงินเต็มจำนวน">คืนเงินเต็มจำนวนแก่ผู้จ้าง</button><button class="b2" data-act="x">ปิด</button></div>`)},
+dres(b){S.disp=b.dataset.r;close();rAdmin();toast('ปิดข้อพิพาท AD-2026-0840: '+S.disp)},
+pdf(b){const x=S.docs.find(d=>d.id==b.dataset.id);modal(`<div class="ch"><h3>${x.no}.pdf</h3><button class="b2 ab" data-act="x">ปิด</button></div>
+<div class="pdf"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #0F294A;padding-bottom:10px;margin-bottom:14px"><b>${x.k.startsWith('ใบอนุญาต')?'ใบอนุญาตผู้บังคับอากาศยานไร้คนขับ':'หนังสือรับรองการขึ้นทะเบียนอากาศยานไร้คนขับ'}</b><span>หน้า 1/1</span></div>
+<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px"><div style="height:110px;background:#e2e8f0;border-radius:4px;display:grid;place-items:center;color:#64748b;font-size:12px">รูปถ่าย</div>
+<div style="display:grid;gap:4px"><div>ชื่อ: <b>${x.n}</b></div><div>ประเภท: ${x.k}</div><div>เลขที่: ${x.no}</div><div>วันหมดอายุ: ${x.ex}</div><div>ยื่นผ่านระบบ: ${x.d}</div></div></div>
+<p style="font-size:12px;color:#64748b;margin:18px 0 0">ไฟล์จำลองสำหรับต้นแบบ ไม่ใช่เอกสารจริงของหน่วยงานใด</p></div>
+${x.st==='pending'?`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px"><button class="bd" data-act="dno" data-id="${x.id}">ปฏิเสธ</button><button class="bk" data-act="dok" data-id="${x.id}">อนุมัติ</button></div>`:''}`)},
+dok(b){const x=S.docs.find(d=>d.id==b.dataset.id);x.st='ok';close();rAdmin();toast('อนุมัติ '+x.k+' ของ '+x.n+' แล้ว')},
+dno(b){const x=S.docs.find(d=>d.id==b.dataset.id);modal(`<h2>ปฏิเสธเอกสาร</h2><p class="mut sm">${x.n} · ${x.k}</p><label for="why" style="margin-top:12px">เหตุผล (แจ้งผู้ยื่น)</label>
+<select id="why"><option>ภาพเอกสารไม่ชัดเจน</option><option>ข้อมูลไม่ตรงกับบัตรประชาชน</option><option>เอกสารหมดอายุ</option><option>เลขทะเบียนไม่ตรงกับรุ่นโดรน</option></select>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px"><button class="b2" data-act="x">ยกเลิก</button><button class="bd" data-act="dnook" data-id="${x.id}">ยืนยันปฏิเสธ</button></div>`)},
+dnook(b){const x=S.docs.find(d=>d.id==b.dataset.id);x.st='no';x.why=$('#why').value;close();rAdmin();toast('ปฏิเสธเอกสารแล้ว · แจ้ง '+x.n)},
+dre(b){S.docs.find(d=>d.id==b.dataset.id).st='pending';rAdmin()},
+rf(b){S.rf=b.dataset.r;rAdmin()},
+usr(b){const u=S.users[+b.dataset.i];u.on=!u.on;rAdmin();toast((u.on?'เปิดใช้งาน':'ระงับใช้งาน')+'บัญชี '+u.n+' แล้ว')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();A[b.dataset.act]?.(b)});
+
+/* form */
+$('#cform').addEventListener('submit',e=>{e.preventDefault();toast('บันทึกคำขอ AD-2026-0842 แล้ว · แจ้งนักบินเรียบร้อย')});
+$('#f-svc').addEventListener('change',e=>{S.svc=e.target.value;S.qty=svc().q;$('#f-qty').value=S.qty;all()});
+$('#f-qty').addEventListener('input',e=>{const v=Math.max(1,parseInt(e.target.value)||1);S.qty=v;rCust();rProv();if(S.adm==='rep')rAdmin()});
+$('#f-date').addEventListener('change',e=>{if(e.target.value)S.date=e.target.value;all()});
+$('#f-loc').addEventListener('input',e=>{S.loc=e.target.value;rProv()});
+$('#f-note').addEventListener('input',e=>{S.note=e.target.value;rProv()});
+
+fillForm();all();route();
+}
+</script>
+</body>
+</html>
